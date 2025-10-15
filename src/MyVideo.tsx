@@ -1,6 +1,7 @@
 import React from 'react';
 import { AbsoluteFill, useVideoConfig } from 'remotion';
 import { TransitionSeries, linearTiming } from '@remotion/transitions';
+import { ProgressBar } from './ProgressBar';
 import { fade } from '@remotion/transitions/fade';
 import { slide } from '@remotion/transitions/slide';
 import { wipe } from '@remotion/transitions/wipe';
@@ -8,6 +9,8 @@ import { flip } from '@remotion/transitions/flip';
 import { clockWipe } from '@remotion/transitions/clock-wipe';
 import { iris } from '@remotion/transitions/iris';
 import { none } from '@remotion/transitions/none';
+import { ThemeProvider, ThemeColors } from './calculate-metadata/theme';
+import { verticalPadding } from './font';
 
 const getEmotionColor = (emotion: string) => {
   switch (emotion) {
@@ -77,44 +80,56 @@ const getTransition = (type: string, width: number, height: number) => {
   }
 };
 
-export const MyVideo = (props: { slides: SlideType[]; defaultDuration?: number; defaultTransitionDuration?: number }) => {
+export const MyVideo = (props: {
+  slides: Array<SlideType & { durationInFrames: number; transitionDurationInFrames?: number }>;
+  themeColors: ThemeColors;
+  codeWidth?: number | null;
+}) => {
   console.log('MyVideo props:', props);
-  const { slides, defaultDuration = 5, defaultTransitionDuration = 30 } = props;
+  const { slides, themeColors, codeWidth = null } = props;
   const { width, height, fps } = useVideoConfig();
 
   if (!Array.isArray(slides) || slides.length === 0) {
     throw new Error('No slides provided to MyVideo — calculateMetadata should supply slides in props.');
   }
 
+  const outerStyle: React.CSSProperties = {
+    backgroundColor: themeColors.background,
+  };
+  const innerStyle: React.CSSProperties = {
+    padding: `${verticalPadding}px 0px`,
+  };
+
   return (
-    <TransitionSeries>
-  {slides.map((slide, index) => {
-        const durationInFrames = (slide.frontmatter.duration || defaultDuration) * fps;
-        const transitionType = slide.frontmatter.transition || 'fade';
-        const transitionDuration = slide.frontmatter.transitionDuration || defaultTransitionDuration;
+    <ThemeProvider themeColors={themeColors}>
+      <AbsoluteFill style={outerStyle}>
+        <AbsoluteFill style={{ width: codeWidth || '100%', margin: 'auto' }}>
+          <ProgressBar slides={slides} />
+          <AbsoluteFill style={innerStyle}>
+            <TransitionSeries>
+              {slides.map((slide, index) => {
+                const durationInFrames = slide.durationInFrames;
+                const transitionType = slide.frontmatter.transition || 'fade';
+                const transitionDuration = slide.transitionDurationInFrames ?? 0;
 
-        console.log(`Rendering slide ${index + 1}:`, {
-          title: slide.title,
-          durationInFrames,
-          transitionType,
-          transitionDuration,
-          slide, fps, defaultDuration, defaultTransitionDuration
-        });
-
-        return (
-          <React.Fragment key={index}>
-            <TransitionSeries.Sequence durationInFrames={durationInFrames}>
-              <Slide slide={slide} durationInFrames={durationInFrames} fps={fps} />
-            </TransitionSeries.Sequence>
-            {index < slides.length - 1 && (
-              <TransitionSeries.Transition
-                  presentation={getTransition(transitionType, width, height) as any}
-                  timing={linearTiming({ durationInFrames: transitionDuration })}
-                />
-            )}
-          </React.Fragment>
-        );
-      })}
-    </TransitionSeries>
+                return (
+                  <React.Fragment key={index}>
+                    <TransitionSeries.Sequence durationInFrames={durationInFrames}>
+                      <Slide slide={slide} durationInFrames={durationInFrames} fps={fps} />
+                    </TransitionSeries.Sequence>
+                    {index < slides.length - 1 && transitionDuration > 0 && (
+                      <TransitionSeries.Transition
+                        presentation={getTransition(transitionType, width, height) as any}
+                        timing={linearTiming({ durationInFrames: transitionDuration })}
+                      />
+                    )}
+                  </React.Fragment>
+                );
+              })}
+            </TransitionSeries>
+          </AbsoluteFill>
+        </AbsoluteFill>
+      </AbsoluteFill>
+    </ThemeProvider>
   );
 };

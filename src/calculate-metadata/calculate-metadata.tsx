@@ -39,16 +39,22 @@ export const calculateMetadata: CalculateMetadataFunction<
     }
   }
 
-  // Compute durations in frames
-  const slideDurations = slides.map((s) => (s.frontmatter?.duration ?? defaultDuration) * fps);
-  const transitionDurations = slides
-    .slice(0, -1)
-    .map((s) => s.frontmatter?.transitionDuration ?? defaultTransitionDuration);
+  // Compute per-slide durations in frames and attach to slides
+  const slidesWithTiming = slides.map((s) => {
+    const durationInFrames = (s.frontmatter?.duration ?? defaultDuration) * fps;
+    // Transition duration is specified as frames in this project (e.g., 30)
+    const transitionDurationInFrames = s.frontmatter?.transitionDuration ?? defaultTransitionDuration;
+    return {
+      ...s,
+      durationInFrames,
+      transitionDurationInFrames,
+    };
+  });
 
-  const totalSlideFrames = slideDurations.reduce((acc, v) => acc + v, 0);
-  const totalTransitionFrames = transitionDurations.reduce((acc, v) => acc + v, 0);
+  const totalSlideFrames = slidesWithTiming.reduce((acc, s) => acc + s.durationInFrames, 0);
+  const totalTransitionFrames = slidesWithTiming.slice(0, -1).reduce((acc, s) => acc + (s.transitionDurationInFrames ?? 0), 0);
 
-  // total duration: sum of slide frames minus transition frames (mirrors MyVideo logic)
+  // total duration: sum(slide frames) - sum(transition frames) due to overlap in TransitionSeries
   const durationInFrames = Math.max(1, Math.floor(totalSlideFrames - totalTransitionFrames));
 
   console.log("Calculated durationInFrames:", {
@@ -70,7 +76,7 @@ export const calculateMetadata: CalculateMetadataFunction<
         : minimumWidthApplied,
     markdown: props.markdown,
     props: {
-      slides,
+      slides: slidesWithTiming,
       defaultDuration,
       defaultTransitionDuration,
       theme: (props as any).theme,
