@@ -1,25 +1,37 @@
-import { Composition } from "remotion";
+import { Composition, staticFile } from "remotion";
 import { Slideshow } from "./Slideshow";
 import { calculateMetadata } from "./calculate-metadata/calculate-metadata";
 import { schema } from "./calculate-metadata/schema";
+import { useEffect, useState } from "react";
+
+const promisedMarkdown = fetch(staticFile("slides.md")).then((res) =>
+  res.text(),
+);
 
 export const RemotionRoot = () => {
+  const [markdown, setMarkdown] = useState<string>("");
+
+  useEffect(() => {
+    promisedMarkdown.then(setMarkdown).catch(() => setMarkdown(""));
+  }, []);
+
   return (
-    <Composition
-      id="Main"
-          component={Slideshow}
-          defaultProps={{
-            theme: "dracula",
-            markdown:
-              '# Daily Routine\n---\ntitle: "Morning Vibes"\naudio: morning-birds.mp3\nduration: 3\ntransition: clockWipe\ntransitionDuration: 30\nemotion: happy\n\n---\n\n# Wake Up!\n\n- Stretch\n- Drink Water\n- Smile 😄\n\n---\ntitle: "Midday Boost"\nduration: 5\ntransition: iris\ntransitionDuration: 20\n---\n\n# Midday Boost\n\n- Take a walk\n- Have a healthy snack\n- Meditate for 5 minutes\n\n---\ntitle: "Evening Relaxation"\nemotion: sad\n\n\nduration: 5\ntransition: slide\ntransitionDuration: 25\n---\n\n# Evening Relaxation\n\n- Read a book\n- Listen to music\n- Reflect on the day\n\n---\ntitle: "End Slide"\nduration: 5\ntransition: clockWipe\ntransitionDuration: 30\nemotion: happy\n---\n\n# End Slide\n\n- Thank you for watching!',
-            // calculateMetadata will fill these:
-            slides: [],
-            themeColors: {} as any,
-      }}
-      fps={30}
-      height={1080}
-      calculateMetadata={calculateMetadata}
-      schema={schema}
-    />
+    markdown && (
+      <Composition
+        id="Main"
+        component={Slideshow}
+        defaultProps={{
+          theme: "dracula",
+          markdown,
+          // calculateMetadata will fill these:
+          slides: [],
+          themeColors: {} as any,
+        }}
+        fps={30}
+        height={1080}
+        calculateMetadata={calculateMetadata}
+        schema={schema}
+      />
+    )
   );
 };
