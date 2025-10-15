@@ -9,8 +9,9 @@ import { flip } from '@remotion/transitions/flip';
 import { clockWipe } from '@remotion/transitions/clock-wipe';
 import { iris } from '@remotion/transitions/iris';
 import { none } from '@remotion/transitions/none';
-import { ThemeProvider, ThemeColors } from './calculate-metadata/theme';
+import { ThemeProvider } from './calculate-metadata/theme';
 import { verticalPadding } from './font';
+import type { MyVideoProps } from './video-props';
 
 const getEmotionColor = (emotion: string) => {
   switch (emotion) {
@@ -80,12 +81,8 @@ const getTransition = (type: string, width: number, height: number) => {
   }
 };
 
-export const MyVideo = (props: {
-  markdown: string;
-  slides: Array<SlideType & { durationInFrames: number; transitionDurationInFrames?: number }>;
-  themeColors: ThemeColors;
-}) => {
-  const { slides, themeColors, } = props;
+export const MyVideo = (props: MyVideoProps) => {
+  const { slides, themeColors } = props as Required<MyVideoProps>;
   const { width, height, fps } = useVideoConfig();
 
   if (!Array.isArray(slides) || slides.length === 0) {

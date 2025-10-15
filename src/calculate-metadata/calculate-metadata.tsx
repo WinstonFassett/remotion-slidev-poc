@@ -1,14 +1,13 @@
-import { z } from "zod";
 import { CalculateMetadataFunction } from "remotion";
 import { getThemeColors } from "@code-hike/lighter";
-import { schema } from "./schema";
+import type { MyVideoProps, SlideWithTiming } from "../video-props";
 // import parser; use any to avoid declaration-file resolution issues in this environment
 const { parse } = require("@slidev/parser");
 
 
 
 export const calculateMetadata: CalculateMetadataFunction<
-  z.infer<typeof schema>
+  MyVideoProps
 > = async ({ props }) => {
   // Try to read fps from Remotion's injection points; fall back to 30
   const fps = (props as any).__remotion?.fps || 30;
@@ -34,7 +33,7 @@ export const calculateMetadata: CalculateMetadataFunction<
   }
 
   // Compute per-slide durations in frames and attach to slides
-  const slidesWithTiming = slides.map((s) => {
+  const slidesWithTiming: SlideWithTiming[] = slides.map((s) => {
     const durationInFrames = (s.frontmatter?.duration ?? defaultDuration) * fps;
     // Transition duration is specified as frames in this project (e.g., 30)
     const transitionDurationInFrames = s.frontmatter?.transitionDuration ?? defaultTransitionDuration;
@@ -72,12 +71,9 @@ export const calculateMetadata: CalculateMetadataFunction<
     markdown: props.markdown,
     props: {
       slides: slidesWithTiming,
-      defaultDuration,
-      defaultTransitionDuration,
       theme: (props as any).theme,
       width: (props as any).width,
       themeColors,
-      codeWidth: null,
       markdown: props.markdown,
     },
   };
