@@ -1,4 +1,4 @@
-# Remotion Slidev Slideshow
+# Remotion Slidev Slideshow (Proof of Concept)
 
 Create videos from Slidev-style markdown using Remotion, with built‑in transitions, theming, and a progress bar.
 
