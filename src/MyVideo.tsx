@@ -81,11 +81,11 @@ const getTransition = (type: string, width: number, height: number) => {
 };
 
 export const MyVideo = (props: {
+  markdown: string;
   slides: Array<SlideType & { durationInFrames: number; transitionDurationInFrames?: number }>;
   themeColors: ThemeColors;
-  codeWidth?: number | null;
 }) => {
-  const { slides, themeColors, codeWidth = null } = props;
+  const { slides, themeColors, } = props;
   const { width, height, fps } = useVideoConfig();
 
   if (!Array.isArray(slides) || slides.length === 0) {
@@ -102,7 +102,7 @@ export const MyVideo = (props: {
   return (
     <ThemeProvider themeColors={themeColors}>
       <AbsoluteFill style={outerStyle}>
-        <AbsoluteFill style={{ width: codeWidth || '100%', margin: 'auto' }}>
+        <AbsoluteFill style={{ width: '100%', margin: 'auto' }}>
           <ProgressBar slides={slides} />
           <AbsoluteFill style={innerStyle}>
             <TransitionSeries>
