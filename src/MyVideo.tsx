@@ -85,7 +85,6 @@ export const MyVideo = (props: {
   themeColors: ThemeColors;
   codeWidth?: number | null;
 }) => {
-  console.log('MyVideo props:', props);
   const { slides, themeColors, codeWidth = null } = props;
   const { width, height, fps } = useVideoConfig();
 

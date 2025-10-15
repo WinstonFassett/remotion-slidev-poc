@@ -10,8 +10,6 @@ const { parse } = require("@slidev/parser");
 export const calculateMetadata: CalculateMetadataFunction<
   z.infer<typeof schema>
 > = async ({ props }) => {
-  console.log("calculateMetadata props:", props);
-
   // Try to read fps from Remotion's injection points; fall back to 30
   const fps = (props as any).__remotion?.fps || 30;
 
@@ -53,13 +51,14 @@ export const calculateMetadata: CalculateMetadataFunction<
   // total duration: sum(slide frames) - sum(transition frames) due to overlap in TransitionSeries
   const durationInFrames = Math.max(1, Math.floor(totalSlideFrames - totalTransitionFrames));
 
-  console.log("Calculated durationInFrames:", {
-    fps,
-    slides: slides.length,
-    totalSlideFrames,
-    totalTransitionFrames,
-    durationInFrames,
-  });
+  // console.log("Calculated durationInFrames:", {
+  //   fps,
+  //   slideCount: slides.length,
+  //   slides,
+  //   totalSlideFrames,
+  //   totalTransitionFrames,
+  //   durationInFrames,
+  // });
 
   const minimumWidth = (props as any).width?.type === "fixed" ? 0 : 1080;
   const minimumWidthApplied = minimumWidth;
