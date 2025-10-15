@@ -12,5 +12,5 @@ export const schema = z.object({
   //   transitionDurationInFrames: z.number().optional(),
   // })),
   // theme is a string enum defined in theme.tsx
-  theme: z.string(),
+  // theme: z.string(),
 });
