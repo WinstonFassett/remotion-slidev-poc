@@ -5,11 +5,7 @@ import { schema } from "./schema";
 // import parser; use any to avoid declaration-file resolution issues in this environment
 const { parse } = require("@slidev/parser");
 
-// TODO: 
-// - [ ] parse markdown and derives slides instead of steps
-// - [ ] Fix the computation of durationInFrames
-// - [ ] drop the stuff related to code-hike
-// - [ ] 
+
 
 export const calculateMetadata: CalculateMetadataFunction<
   z.infer<typeof schema>
