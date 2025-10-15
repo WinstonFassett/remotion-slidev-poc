@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { themeSchema } from "./theme";
+import { zTextarea } from "@remotion/zod-types";
 
 export const width = z.discriminatedUnion("type", [
   z.object({
@@ -14,4 +15,5 @@ export const width = z.discriminatedUnion("type", [
 export const schema = z.object({
   theme: themeSchema,
   width,
+  markdown: zTextarea(),
 });

@@ -18,6 +18,7 @@ import { HighlightedCode } from "codehike/code";
 export const calculateMetadata: CalculateMetadataFunction<
   Props & z.infer<typeof schema>
 > = async ({ props }) => {
+  console.log('calculateMetadata props:', props);
   const contents = await getFiles();
 
   await waitUntilDone();
@@ -52,18 +53,23 @@ export const calculateMetadata: CalculateMetadataFunction<
   const minimumWidth = props.width.type === "fixed" ? 0 : 1080;
   const minimumWidthApplied = Math.max(minimumWidth, divisibleByTwo);
 
+  const durationInFrames = contents.length * defaultStepDuration
+  console.log('Calculated durationInFrames:', durationInFrames);
   return {
     durationInFrames: contents.length * defaultStepDuration,
     width:
       props.width.type === "fixed"
         ? Math.max(minimumWidthApplied, props.width.value)
         : minimumWidthApplied,
+    markdown: props.markdown,
     props: {
+      
       theme: props.theme,
       width: props.width,
       steps: twoSlashedCode,
       themeColors,
       codeWidth,
+      markdown: props.markdown,
     },
   };
 };
