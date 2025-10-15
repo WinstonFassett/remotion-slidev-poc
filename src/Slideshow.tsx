@@ -10,8 +10,7 @@ import { clockWipe } from '@remotion/transitions/clock-wipe';
 import { iris } from '@remotion/transitions/iris';
 import { none } from '@remotion/transitions/none';
 import { ThemeProvider } from './calculate-metadata/theme';
-import { verticalPadding } from './font';
-import type { SlideshowProps } from './video-props';
+import type { SlideshowProps } from './slideshow-props';
 
 const getEmotionColor = (emotion: string) => {
   switch (emotion) {
@@ -93,7 +92,7 @@ export const Slideshow = (props: SlideshowProps) => {
     backgroundColor: themeColors.background,
   };
   const innerStyle: React.CSSProperties = {
-    padding: `${verticalPadding}px 0px`,
+    // padding: `${verticalPadding}px 0px`,
   };
 
   return (

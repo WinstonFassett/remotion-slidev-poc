@@ -1,6 +1,6 @@
 import { CalculateMetadataFunction } from "remotion";
 import { getThemeColors } from "@code-hike/lighter";
-import type { SlideshowProps, SlideWithTiming } from "../video-props";
+import type { SlideshowProps, SlideWithTiming } from "../slideshow-props";
 // import parser; use any to avoid declaration-file resolution issues in this environment
 const { parse } = require("@slidev/parser");
 
