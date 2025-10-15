@@ -1,5 +1,5 @@
-import React, { useMemo } from 'react';
-import { AbsoluteFill, useCurrentFrame, useVideoConfig } from 'remotion';
+import React from 'react';
+import { AbsoluteFill, useVideoConfig } from 'remotion';
 import { TransitionSeries, linearTiming } from '@remotion/transitions';
 import { fade } from '@remotion/transitions/fade';
 import { slide } from '@remotion/transitions/slide';
@@ -8,7 +8,6 @@ import { flip } from '@remotion/transitions/flip';
 import { clockWipe } from '@remotion/transitions/clock-wipe';
 import { iris } from '@remotion/transitions/iris';
 import { none } from '@remotion/transitions/none';
-import { parse } from '@slidev/parser';
 
 const getEmotionColor = (emotion: string) => {
   switch (emotion) {
@@ -39,12 +38,13 @@ const SlideBlock = ({ block }: {
   return null;
 };
 
+type SlideType = { content: string; frontmatter: { [key: string]: any }; title?: string };
+
 const Slide = ({ slide, durationInFrames, fps }:{
-  slide: { content: string; frontmatter: { [key: string]: any }; title?: string };
+  slide: SlideType;
   durationInFrames: number;
   fps: number;
 }) => {
-  const frame = useCurrentFrame();
   const slideContent = slide.content.split('\n\n');
 
   return (
@@ -77,32 +77,18 @@ const getTransition = (type: string, width: number, height: number) => {
   }
 };
 
-export const MyVideo = (props: any) => {
+export const MyVideo = (props: { slides: SlideType[]; defaultDuration?: number; defaultTransitionDuration?: number }) => {
   console.log('MyVideo props:', props);
-  const { markdown, slides: slidesProp, defaultDuration = 5, defaultTransitionDuration = 30 } = props
+  const { slides, defaultDuration = 5, defaultTransitionDuration = 30 } = props;
   const { width, height, fps } = useVideoConfig();
 
-  // If markdown prop is provided, parse it to derive slides. Otherwise, fall back to slidesProp.
-  const slides = useMemo(() => {
-    if (typeof markdown === 'string' && markdown.trim() !== '') {
-      try {
-        const parsed = parse(markdown);
-        // Filter out empty slides
-        return parsed.slides.filter((s) => s.content.trim() !== '' || Object.keys(s.frontmatter).length > 0);
-      } catch (err) {
-        console.warn('Failed to parse markdown, falling back to slides prop', err);
-        return slidesProp || [];
-      }
-    }
-
-    return slidesProp || [];
-  }, [markdown, slidesProp]);
-
-  console.log('Rendering MyVideo with slides derived from markdown:', slides, { markdown });
+  if (!Array.isArray(slides) || slides.length === 0) {
+    throw new Error('No slides provided to MyVideo — calculateMetadata should supply slides in props.');
+  }
 
   return (
     <TransitionSeries>
-      {slides.map((slide: { frontmatter: any; title: any; content?: string; }, index: number) => {
+  {slides.map((slide, index) => {
         const durationInFrames = (slide.frontmatter.duration || defaultDuration) * fps;
         const transitionType = slide.frontmatter.transition || 'fade';
         const transitionDuration = slide.frontmatter.transitionDuration || defaultTransitionDuration;
@@ -122,9 +108,9 @@ export const MyVideo = (props: any) => {
             </TransitionSeries.Sequence>
             {index < slides.length - 1 && (
               <TransitionSeries.Transition
-                presentation={getTransition(transitionType, width, height)}
-                timing={linearTiming({ durationInFrames: transitionDuration })}
-              />
+                  presentation={getTransition(transitionType, width, height) as any}
+                  timing={linearTiming({ durationInFrames: transitionDuration })}
+                />
             )}
           </React.Fragment>
         );

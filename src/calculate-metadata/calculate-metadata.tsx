@@ -1,74 +1,82 @@
 import { z } from "zod";
 import { CalculateMetadataFunction } from "remotion";
 import { getThemeColors } from "@code-hike/lighter";
-import { Props } from "../Main";
 import { schema } from "./schema";
-import { processSnippet } from "./process-snippet";
-import { getFiles } from "./get-files";
-import { measureText } from "@remotion/layout-utils";
-import {
-  fontFamily,
-  fontSize,
-  horizontalPadding,
-  tabSize,
-  waitUntilDone,
-} from "../font";
-import { HighlightedCode } from "codehike/code";
+// import parser; use any to avoid declaration-file resolution issues in this environment
+const { parse } = require("@slidev/parser");
+
+// TODO: 
+// - [ ] parse markdown and derives slides instead of steps
+// - [ ] Fix the computation of durationInFrames
+// - [ ] drop the stuff related to code-hike
+// - [ ] 
 
 export const calculateMetadata: CalculateMetadataFunction<
-  Props & z.infer<typeof schema>
+  z.infer<typeof schema>
 > = async ({ props }) => {
-  console.log('calculateMetadata props:', props);
-  const contents = await getFiles();
+  console.log("calculateMetadata props:", props);
 
-  await waitUntilDone();
-  const widthPerCharacter = measureText({
-    text: "A",
-    fontFamily,
-    fontSize,
-    validateFontIsLoaded: true,
-  }).width;
+  // Try to read fps from Remotion's injection points; fall back to 30
+  const fps = (props as any).__remotion?.fps || 30;
 
-  const maxCharacters = Math.max(
-    ...contents
-      .map(({ value }) => value.split("\n"))
-      .flat()
-      .map((value) => value.replaceAll("\t", " ".repeat(tabSize)).length)
-      .flat(),
-  );
-  const codeWidth = widthPerCharacter * maxCharacters;
+  // Defaults (align with MyVideo defaults)
+  const defaultDuration = (props as any).defaultDuration ?? 5;
+  const defaultTransitionDuration = (props as any).defaultTransitionDuration ?? 30;
 
-  const defaultStepDuration = 90;
+  const themeColors = await getThemeColors((props as any).theme);
 
-  const themeColors = await getThemeColors(props.theme);
-
-  const twoSlashedCode: HighlightedCode[] = [];
-  for (const snippet of contents) {
-    twoSlashedCode.push(await processSnippet(snippet, props.theme));
+  // Parse markdown into slides
+  let slides: Array<{ content: string; frontmatter: Record<string, any>; title?: string }> = [];
+  if (typeof props.markdown === "string" && props.markdown.trim() !== "") {
+    try {
+      const parsed = parse(props.markdown);
+      slides = parsed.slides.filter(
+        (s: any) => s.content.trim() !== "" || Object.keys(s.frontmatter || {}).length > 0,
+      );
+    } catch (err) {
+      console.warn("Failed to parse markdown in calculateMetadata, falling back to empty slides", err);
+      slides = [];
+    }
   }
 
-  const naturalWidth = codeWidth + horizontalPadding * 2;
-  const divisibleByTwo = Math.ceil(naturalWidth / 2) * 2; // MP4 requires an even width
+  // Compute durations in frames
+  const slideDurations = slides.map((s) => (s.frontmatter?.duration ?? defaultDuration) * fps);
+  const transitionDurations = slides
+    .slice(0, -1)
+    .map((s) => s.frontmatter?.transitionDuration ?? defaultTransitionDuration);
 
-  const minimumWidth = props.width.type === "fixed" ? 0 : 1080;
-  const minimumWidthApplied = Math.max(minimumWidth, divisibleByTwo);
+  const totalSlideFrames = slideDurations.reduce((acc, v) => acc + v, 0);
+  const totalTransitionFrames = transitionDurations.reduce((acc, v) => acc + v, 0);
 
-  const durationInFrames = contents.length * defaultStepDuration
-  console.log('Calculated durationInFrames:', durationInFrames);
+  // total duration: sum of slide frames minus transition frames (mirrors MyVideo logic)
+  const durationInFrames = Math.max(1, Math.floor(totalSlideFrames - totalTransitionFrames));
+
+  console.log("Calculated durationInFrames:", {
+    fps,
+    slides: slides.length,
+    totalSlideFrames,
+    totalTransitionFrames,
+    durationInFrames,
+  });
+
+  const minimumWidth = (props as any).width?.type === "fixed" ? 0 : 1080;
+  const minimumWidthApplied = minimumWidth;
+
   return {
-    durationInFrames: contents.length * defaultStepDuration,
+    durationInFrames,
     width:
-      props.width.type === "fixed"
-        ? Math.max(minimumWidthApplied, props.width.value)
+      (props as any).width?.type === "fixed"
+        ? Math.max(minimumWidthApplied, (props as any).width?.value ?? 0)
         : minimumWidthApplied,
     markdown: props.markdown,
     props: {
-      
-      theme: props.theme,
-      width: props.width,
-      steps: twoSlashedCode,
+      slides,
+      defaultDuration,
+      defaultTransitionDuration,
+      theme: (props as any).theme,
+      width: (props as any).width,
       themeColors,
-      codeWidth,
+      codeWidth: null,
       markdown: props.markdown,
     },
   };
