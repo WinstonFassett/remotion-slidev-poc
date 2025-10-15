@@ -10,7 +10,7 @@ import { iris } from '@remotion/transitions/iris';
 import { none } from '@remotion/transitions/none';
 import { parse } from '@slidev/parser';
 
-const getEmotionColor = (emotion) => {
+const getEmotionColor = (emotion: string) => {
   switch (emotion) {
     case 'happy':
       return 'lightgreen';
@@ -21,7 +21,9 @@ const getEmotionColor = (emotion) => {
   }
 };
 
-const SlideBlock = ({ block }) => {
+const SlideBlock = ({ block }: {
+  block: string;
+}) => {
   if (block.startsWith('# ')) {
     return <h1 style={{ fontSize: '3em', fontFamily: 'Arial, sans-serif' }}>{block.replace('# ', '')}</h1>;
   }
@@ -37,7 +39,11 @@ const SlideBlock = ({ block }) => {
   return null;
 };
 
-const Slide = ({ slide, durationInFrames, fps }) => {
+const Slide = ({ slide, durationInFrames, fps }:{
+  slide: { content: string; frontmatter: { [key: string]: any }; title?: string };
+  durationInFrames: number;
+  fps: number;
+}) => {
   const frame = useCurrentFrame();
   const slideContent = slide.content.split('\n\n');
 
@@ -50,7 +56,7 @@ const Slide = ({ slide, durationInFrames, fps }) => {
   );
 };
 
-const getTransition = (type, width, height) => {
+const getTransition = (type: string, width: number, height: number) => {
   switch (type) {
     case 'fade':
       return fade();
@@ -96,7 +102,7 @@ export const MyVideo = (props: any) => {
 
   return (
     <TransitionSeries>
-      {slides.map((slide, index) => {
+      {slides.map((slide: { frontmatter: any; title: any; content?: string; }, index: number) => {
         const durationInFrames = (slide.frontmatter.duration || defaultDuration) * fps;
         const transitionType = slide.frontmatter.transition || 'fade';
         const transitionDuration = slide.frontmatter.transitionDuration || defaultTransitionDuration;
