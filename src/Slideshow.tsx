@@ -11,7 +11,7 @@ import { iris } from '@remotion/transitions/iris';
 import { none } from '@remotion/transitions/none';
 import { ThemeProvider } from './calculate-metadata/theme';
 import { verticalPadding } from './font';
-import type { MyVideoProps } from './video-props';
+import type { SlideshowProps } from './video-props';
 
 const getEmotionColor = (emotion: string) => {
   switch (emotion) {
@@ -81,12 +81,12 @@ const getTransition = (type: string, width: number, height: number) => {
   }
 };
 
-export const MyVideo = (props: MyVideoProps) => {
-  const { slides, themeColors } = props as Required<MyVideoProps>;
+export const Slideshow = (props: SlideshowProps) => {
+  const { slides, themeColors } = props as Required<SlideshowProps>;
   const { width, height, fps } = useVideoConfig();
 
   if (!Array.isArray(slides) || slides.length === 0) {
-    throw new Error('No slides provided to MyVideo — calculateMetadata should supply slides in props.');
+    throw new Error('No slides provided to Slideshow — calculateMetadata should supply slides in props.');
   }
 
   const outerStyle: React.CSSProperties = {

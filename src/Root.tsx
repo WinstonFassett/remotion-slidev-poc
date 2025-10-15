@@ -1,5 +1,5 @@
 import { Composition } from "remotion";
-import { MyVideo } from "./MyVideo";
+import { Slideshow } from "./Slideshow";
 import { calculateMetadata } from "./calculate-metadata/calculate-metadata";
 import { schema } from "./calculate-metadata/schema";
 
@@ -7,7 +7,7 @@ export const RemotionRoot = () => {
   return (
     <Composition
       id="Main"
-          component={MyVideo}
+          component={Slideshow}
           defaultProps={{
             theme: "dracula",
             markdown:

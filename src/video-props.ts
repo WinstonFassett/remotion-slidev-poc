@@ -14,7 +14,7 @@ export type SlideWithTiming = SlideContent & {
 export type WidthProp = { type: 'auto' } | { type: 'fixed'; value: number };
 
 // Full props type the Composition will use and calculateMetadata will enrich.
-export type MyVideoProps = {
+export type SlideshowProps = {
   // User inputs (from schema / defaultProps)
   theme: string;
   markdown: string;
@@ -23,5 +23,4 @@ export type MyVideoProps = {
   // Derived by calculateMetadata
   slides?: SlideWithTiming[];
   themeColors?: ThemeColors;
-  codeWidth?: number | null;
 };
